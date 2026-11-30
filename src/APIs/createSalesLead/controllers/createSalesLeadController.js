@@ -1,29 +1,49 @@
+
 const {
   createSalesLeadService,
 } = require("../services/createSalesLeadService");
 
 const createSalesLead = async (req, res) => {
   try {
-    const salesLead = await createSalesLeadService(req.body);
+    const salesLead = await createSalesLeadService(
+      req.body
+    );
 
-    res.status(201).json({
-      id: salesLead._id.toString(),
-      href: `/tmf-api/salesManagement/v4/salesLead/${salesLead._id}`,
-      "@type": "SalesLead",
+    return res.status(201).json({
+      id: salesLead.id,
+      href: salesLead.href,
+      name: salesLead.name,
+      description: salesLead.description,
+      "@type": salesLead["@type"],
+
       telephoneNo: salesLead.telephoneNo,
       firstName: salesLead.firstName,
       lastName: salesLead.lastName,
       nic: salesLead.nic,
-      description: salesLead.description,
       conatctTelNo: salesLead.conatctTelNo,
-      leadId: salesLead.leadId,
+      leadId: salesLead.telephoneNo
+        ? salesLead.leadId
+        : undefined,
     });
   } catch (error) {
-    res.status(400).json({
-      code: "400",
-      reason: error.message,
+    const status =
+      error.statusCode ||
+      (error.name === "ValidationError" ? 400 : 500);
+
+    return res.status(status).json({
+      code: String(status),
+      reason:
+        status === 400
+          ? "Bad Request"
+          : "Internal Server Error",
+      message:
+        status === 400
+          ? error.message
+          : "Unable to create sales lead",
     });
   }
 };
 
-module.exports = { createSalesLead };
+module.exports = {
+  createSalesLead,
+};

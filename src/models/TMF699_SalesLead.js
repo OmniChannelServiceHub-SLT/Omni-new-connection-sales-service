@@ -1,34 +1,55 @@
+
 const mongoose = require("mongoose");
+const { randomUUID } = require("crypto");
 
 const salesLeadSchema = new mongoose.Schema(
   {
-    telephoneNo: {
+    // TMF699 attributes
+    id: {
+      type: String,
+      default: () => randomUUID(),
+      unique: true,
+    },
+
+    href: {
+      type: String,
+    },
+
+    name: {
       type: String,
       required: true,
+      trim: true,
     },
-    firstName: {
-      type: String,
-      required: true,
-    },
-    lastName: {
-      type: String,
-      required: true,
-    },
-    nic: {
-      type: String,
-      required: true,
-    },
+
     description: {
       type: String,
     },
-    conatctTelNo: {
+
+    "@type": {
       type: String,
+      default: "SalesLead",
     },
-    leadId: {
-      type: String,
-    },
+
+    // SLT A26 attributes
+    telephoneNo: String,
+    firstName: String,
+    lastName: String,
+    nic: String,
+    conatctTelNo: String,
+
+    // SLT A150 attributes
+    servicetype: String,
+
+    // SLT Lead ID
+    leadId: String,
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    versionKey: false,
+  }
 );
 
-module.exports = mongoose.model("TMF699_SalesLead", salesLeadSchema);
+module.exports = mongoose.model(
+  "TMF699_SalesLead",
+  salesLeadSchema
+);
