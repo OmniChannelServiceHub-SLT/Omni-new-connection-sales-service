@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 
@@ -14,11 +15,26 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Health check
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "UP",
+    service: "New Connection & Sales Service",
+  });
+});
+
+// TMF699
+app.use("/tmf-api/sales/v4", createSalesLeadRoutes);
+app.use("/tmf-api/sales/v4", createSalesLeadARoutes);
+
+// Existing routes - backward compatibility
 app.use("/tmf-api/salesManagement/v4", createSalesLeadRoutes);
+app.use("/tmf-api/salesManagement/v4", createSalesLeadARoutes);
+
+// Other APIs - unchanged
 app.use("/tmf-api/serviceQualification/v4", createCheckServiceRoutes);
 app.use("/tmf-api/resourceActivation/v4", createResourceRoutes);
 app.use("/tmf-api/serviceQualification/v4", listCityRoutes);
-app.use("/tmf-api/productOffering/v4",listProductOfferingConRoutes);
-app.use("/tmf-api/salesManagement/v4",createSalesLeadARoutes);
+app.use("/tmf-api/productOffering/v4", listProductOfferingConRoutes);
 
 module.exports = app;
