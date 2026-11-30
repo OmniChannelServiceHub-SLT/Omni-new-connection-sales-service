@@ -1,3 +1,4 @@
+
 const {
   createSalesLeadAService,
 } = require("../services/createSalesLeadAService");
@@ -5,13 +6,6 @@ const {
 const createSalesLeadA = async (req, res) => {
   try {
     const { servicetype } = req.body;
-
-    if (!servicetype) {
-      return res.status(400).json({
-        code: "400",
-        reason: "servicetype is required",
-      });
-    }
 
     const result = await createSalesLeadAService({
       servicetype,
@@ -26,13 +20,20 @@ const createSalesLeadA = async (req, res) => {
       errorCode: null,
     });
   } catch (error) {
-    return res.status(500).json({
+    const status =
+      error.statusCode ||
+      (error.name === "ValidationError" ? 400 : 500);
+
+    return res.status(status).json({
       isSuccess: false,
-      errorMessege: error.message,
+      errorMessege:
+        status === 400
+          ? error.message
+          : "Internal Server Error",
       exceptionDetail: null,
       dataBundle: null,
       errorShow: null,
-      errorCode: "500",
+      errorCode: String(status),
     });
   }
 };
