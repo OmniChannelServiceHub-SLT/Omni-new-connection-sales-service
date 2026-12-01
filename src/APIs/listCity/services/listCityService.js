@@ -1,35 +1,17 @@
-const City = require("../../../models/TMF645_City");
+
+const ServiceQualification = require(
+  "../../../models/TMF645_ServiceQualification"
+);
 
 const listCityService = async () => {
-  const cities = [
-    {
-      rtom: "R-AD",
-      city: "Horowpathana",
-      latitude: "8.311350",
-      longitude: "80.403650",
-      status: "ACTIVE",
-      district: "Anuradhapura",
-    },
-    {
-      rtom: "R-AD",
-      city: "Galnewa",
-      latitude: "8.311350",
-      longitude: "80.403650",
-      status: "ACTIVE",
-      district: "Anuradhapura",
-    },
-    {
-      rtom: "R-AD",
-      city: "Eppawala",
-      latitude: "8.311350",
-      longitude: "80.403650",
-      status: "ACTIVE",
-      district: "Anuradhapura",
-    },
-  ];
-
-  await City.deleteMany({});
-  await City.insertMany(cities);
+  const cities = await ServiceQualification.find({
+    recordType: "city",
+  })
+    .select(
+      "rtom city latitude longitude status district -_id"
+    )
+    .sort({ city: 1 })
+    .lean();
 
   return cities;
 };

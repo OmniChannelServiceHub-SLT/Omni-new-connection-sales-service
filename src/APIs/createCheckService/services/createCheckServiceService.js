@@ -1,4 +1,7 @@
-const CheckService = require("../../../models/TMF645_CheckService");
+
+const ServiceQualification = require(
+  "../../../models/TMF645_ServiceQualification"
+);
 
 const createCheckServiceService = async ({
   rtom,
@@ -6,6 +9,7 @@ const createCheckServiceService = async ({
   longitude,
   latitude,
 }) => {
+  // Existing SLT sample response - mock only
   const result = {
     dpexist: "Y",
     dplist: [
@@ -54,7 +58,8 @@ const createCheckServiceService = async ({
     ],
   };
 
-  await CheckService.create({
+  await ServiceQualification.create({
+    recordType: "checkService",
     rtom,
     eqtype,
     longitude,
