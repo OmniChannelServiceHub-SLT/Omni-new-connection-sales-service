@@ -7,12 +7,17 @@ const salesLeadSchema = new mongoose.Schema(
     // TMF699 attributes
     id: {
       type: String,
+      required: true,
       default: () => randomUUID(),
       unique: true,
     },
 
     href: {
       type: String,
+      required: true,
+      default: function () {
+        return `/tmf-api/sales/v4/salesLead/${this.id}`;
+      },
     },
 
     name: {
@@ -23,6 +28,24 @@ const salesLeadSchema = new mongoose.Schema(
 
     description: {
       type: String,
+    },
+
+    creationDate: {
+      type: Date,
+      required: true,
+      default: Date.now,
+    },
+
+    status: {
+      type: String,
+      required: true,
+      default: "new",
+    },
+
+    statusChangeDate: {
+      type: Date,
+      required: true,
+      default: Date.now,
     },
 
     "@type": {

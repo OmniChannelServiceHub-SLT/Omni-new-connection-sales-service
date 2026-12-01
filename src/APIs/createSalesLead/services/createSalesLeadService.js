@@ -46,6 +46,7 @@ const createSalesLeadService = async (data) => {
   }
 
   const id = randomUUID();
+  const now = new Date();
 
   const salesLead = await SalesLead.create({
     id,
@@ -54,6 +55,12 @@ const createSalesLeadService = async (data) => {
     description: data.description,
     "@type": data["@type"] || "SalesLead",
 
+    // TMF699 mandatory attributes
+    creationDate: now,
+    status: "new",
+    statusChangeDate: now,
+
+    // SLT A26 attributes
     telephoneNo: data.telephoneNo,
     firstName: data.firstName,
     lastName: data.lastName,
@@ -66,6 +73,94 @@ const createSalesLeadService = async (data) => {
   return salesLead;
 };
 
+// GET - List sales leads with filtering
+const listSalesLeadsService = async (query = {}) => {
+  const filter = {};
+
+  const allowedFilters = [
+    "id",
+    "href",
+    "name",
+    "description",
+    "creationDate",
+    "status",
+    "statusChangeDate",
+    "@type",
+  ];
+
+  for (const field of allowedFilters) {
+    if (query[field] !== undefined) {
+      if (typeof query[field] !== "string") {
+        const error = new Error(`Invalid ${field} filter`);
+        error.statusCode = 400;
+        throw error;
+      }
+
+      if (
+        field === "creationDate" ||
+        field === "statusChangeDate"
+      ) {
+        const date = new Date(query[field]);
+
+        if (Number.isNaN(date.getTime())) {
+          const error = new Error(`Invalid ${field}`);
+          error.statusCode = 400;
+          throw error;
+        }
+
+        filter[field] = date;
+      } else {
+        filter[field] = query[field];
+      }
+    }
+  }
+
+  let dbQuery = SalesLead.find(filter)
+    .sort({ createdAt: -1 });
+
+  // Optional pagination
+  for (const field of ["offset", "limit"]) {
+    if (query[field] !== undefined) {
+      const value = Number(query[field]);
+
+      if (
+        typeof query[field] !== "string" ||
+        !/^\d+$/.test(query[field]) ||
+        !Number.isSafeInteger(value) ||
+        (field === "limit" && value === 0)
+      ) {
+        const error = new Error(`Invalid ${field}`);
+        error.statusCode = 400;
+        throw error;
+      }
+
+      dbQuery =
+        field === "offset"
+          ? dbQuery.skip(value)
+          : dbQuery.limit(value);
+    }
+  }
+
+  return await dbQuery.lean();
+};
+
+// GET - Retrieve a sales lead by ID
+const getSalesLeadByIdService = async (id) => {
+  const salesLead = await SalesLead.findOne({
+    id,
+  }).lean();
+
+  if (!salesLead) {
+    const error = new Error("Sales lead not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return salesLead;
+};
+
 module.exports = {
   createSalesLeadService,
+  listSalesLeadsService,
+  getSalesLeadByIdService,
 };
