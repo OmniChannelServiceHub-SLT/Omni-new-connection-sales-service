@@ -52,14 +52,29 @@ const serviceQualificationSchema = new mongoose.Schema(
 
     description: String,
     externalId: String,
-    state: String,
 
+    state: {
+      type: String,
+      enum: [
+        "accepted",
+        "inProgress",
+        "done",
+        "terminatedWithError",
+      ],
+    },
+
+    // TMF645 date attributes
     serviceQualificationDate: Date,
+    checkServiceQualificationDate: Date,
+    queryServiceQualificationDate: Date,
+    estimatedResponseDate: Date,
     expectedQualificationDate: Date,
     effectiveQualificationDate: Date,
     expirationDate: Date,
 
-    // TMF645 CheckServiceQualification
+    instantSyncQualification: Boolean,
+
+    // CheckServiceQualification
     serviceQualificationItem: {
       type: [mongoose.Schema.Types.Mixed],
       default: undefined,
@@ -70,12 +85,11 @@ const serviceQualificationSchema = new mongoose.Schema(
     provideUnavailabilityReason: Boolean,
     provideOnlyAvailable: Boolean,
 
-    // TMF645 QueryServiceQualification
+    // QueryServiceQualification
     searchCriteria: {
       type: mongoose.Schema.Types.Mixed,
     },
 
-    // Additional qualification attributes
     relatedParty: {
       type: [mongoose.Schema.Types.Mixed],
       default: undefined,
