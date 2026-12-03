@@ -176,6 +176,8 @@ const createQueryServiceQualificationService =
       queryServiceQualificationDate: now,
 
       searchCriteria: data.searchCriteria,
+
+      serviceQualificationItem: [],
     });
   };
 

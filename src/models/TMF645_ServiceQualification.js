@@ -125,6 +125,7 @@ const serviceQualificationSchema = new mongoose.Schema(
   {
     timestamps: true,
     versionKey: false,
+    minimize: false,
     collection: "tmf645_servicequalifications",
   }
 );
