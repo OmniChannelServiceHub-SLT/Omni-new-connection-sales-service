@@ -63,7 +63,17 @@ app.use(
   listCityRoutes
 );
 
-// TMF648 - Unchanged
+// TMF648 - Quote Management
+// Standard Base Path
+
+app.use(
+  "/tmf-api/quoteManagement/v4",
+  listProductOfferingConRoutes
+);
+
+// TMF648 - Existing SLT A140 Route
+// Backward Compatibility
+
 app.use(
   "/tmf-api/productOffering/v4",
   listProductOfferingConRoutes
